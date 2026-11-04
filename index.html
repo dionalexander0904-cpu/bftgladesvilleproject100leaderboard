@@ -12,81 +12,55 @@
   :root {
     --black: #000000;
     --white: #ffffff;
-    --blue: #1f6bff;
-    --blue-deep: #0b3fb8;
+    --accent: #00b4d2;
     --line: #2a2a2a;
+    --off: #3d3d3d;
     --muted: #a8a8a8;
     --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
     --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
-  html { background: var(--black); }
+  html { background: var(--black); scroll-behavior: smooth; }
   body {
-    margin: 0;
-    min-height: 100vh;
-    background: var(--black);
-    color: var(--white);
-    font-family: var(--body);
-    font-size: 17px;
-    line-height: 1.4;
+    margin: 0; min-height: 100vh;
+    background: var(--black); color: var(--white);
+    font-family: var(--body); font-size: 17px; line-height: 1.4;
     -webkit-text-size-adjust: 100%;
     padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
   }
   .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px 48px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* Header */
-  header { padding: 28px 0 20px; border-bottom: 4px solid var(--blue); }
-  .club {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 1.15rem;
-    color: var(--blue);
-    margin: 0 0 4px;
-    letter-spacing: 0.02em;
-  }
+  header { padding: 28px 0 20px; border-bottom: 4px solid var(--accent); }
+  .club { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--accent); margin: 0 0 4px; letter-spacing: 0.02em; }
   h1 {
-    font-family: var(--display);
-    font-weight: 800;
-    font-size: clamp(2.3rem, 11vw, 4rem);
-    line-height: 0.95;
-    margin: 0;
-    text-transform: uppercase;
+    font-family: var(--display); font-weight: 800;
+    font-size: clamp(2.3rem, 11vw, 4rem); line-height: 0.95; margin: 0; text-transform: uppercase;
   }
-  .meta {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
-    margin-top: 16px; color: var(--muted); font-size: 0.9rem;
-  }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
   .meta strong { color: var(--white); font-weight: 600; }
-  button.refresh {
-    font: inherit; font-weight: 600; font-size: 0.9rem;
+  .refresh {
+    display: inline-flex; align-items: center;
+    font: inherit; font-weight: 600; font-size: 0.9rem; text-decoration: none;
     color: var(--white); background: transparent;
-    border: 2px solid var(--blue); border-radius: 999px;
+    border: 2px solid var(--accent); border-radius: 999px;
     padding: 6px 16px; cursor: pointer; min-height: 36px;
   }
-  button.refresh:hover { background: var(--blue); }
-  button.refresh:focus-visible, a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+  .refresh:hover { background: var(--accent); color: var(--black); }
+  .refresh:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 
   /* Status */
   #status { margin: 20px 0 0; }
-  .notice {
-    padding: 14px 16px; border-left: 6px solid var(--blue);
-    background: #141414; font-size: 0.98rem;
-  }
+  .notice { padding: 14px 16px; border-left: 6px solid var(--accent); background: #141414; font-size: 0.98rem; }
   .notice.error { border-left-color: var(--white); }
   .notice b { display: block; margin-bottom: 2px; }
 
   /* Podium */
-  .podium {
-    display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 8px;
-    align-items: end; margin: 32px 0 8px;
-  }
+  .podium { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 8px; align-items: end; margin: 32px 0 8px; }
   .slot { display: flex; flex-direction: column; align-items: stretch; min-width: 0; text-align: center; }
   .who { padding: 0 2px 10px; }
-  .who .name {
-    font-family: var(--display); font-weight: 700;
-    font-size: clamp(1.05rem, 5vw, 1.6rem); line-height: 1.05;
-    overflow-wrap: anywhere; hyphens: auto;
-  }
+  .who .name { font-family: var(--display); font-weight: 700; font-size: clamp(1.05rem, 5vw, 1.6rem); line-height: 1.05; overflow-wrap: anywhere; hyphens: auto; }
   .slot.first .who .name { font-size: clamp(1.25rem, 6vw, 2rem); }
   .who .pts { margin-top: 4px; font-weight: 600; font-size: 0.95rem; color: var(--muted); }
   .who .pts b { color: var(--white); font-size: 1.15em; font-weight: 600; }
@@ -95,37 +69,105 @@
     border: 2px solid var(--white); border-bottom: 0;
     font-family: var(--display); font-weight: 800; line-height: 1; padding-top: 8px;
   }
-  .slot.first .block  { height: 170px; background: var(--blue); border-color: var(--blue); font-size: 5.5rem; }
+  .slot.first .block  { height: 170px; background: var(--accent); border-color: var(--accent); color: var(--black); font-size: 5.5rem; }
   .slot.second .block { height: 124px; font-size: 4rem; }
   .slot.third .block  { height: 92px;  font-size: 3.2rem; }
   .podium-base { height: 4px; background: var(--white); margin-bottom: 8px; }
 
-  /* Ranking table */
-  .rank-list { list-style: none; margin: 24px 0 0; padding: 0; }
-  .rank-list li {
-    display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px;
-    padding: 14px 4px; border-bottom: 1px solid var(--line);
-  }
-  .rank-list .pos { font-family: var(--display); font-weight: 800; font-size: 1.7rem; color: var(--blue); }
+  /* Ranking list */
+  .list-head { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; padding: 0 4px 8px; color: var(--muted); font-size: 0.85rem; border-bottom: 2px solid var(--white); margin-top: 28px; }
+  .list-head span:last-child { text-align: right; }
+  .rank-list { list-style: none; margin: 0; padding: 0; }
+  .rank-list li { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .rank-list .pos { font-family: var(--display); font-weight: 800; font-size: 1.7rem; color: var(--accent); }
   .rank-list .nm { font-weight: 500; font-size: 1.08rem; overflow-wrap: anywhere; }
   .rank-list .sc { font-family: var(--display); font-weight: 700; font-size: 1.5rem; text-align: right; }
-  .list-head {
-    display: grid; grid-template-columns: 52px 1fr auto; gap: 8px;
-    padding: 0 4px 8px; color: var(--muted); font-size: 0.85rem; border-bottom: 2px solid var(--white);
-    margin-top: 28px;
-  }
-  .list-head span:last-child { text-align: right; }
-  .list-head + .rank-list { margin-top: 0; }
-
   .loading-line { height: 18px; background: #1a1a1a; margin: 14px 0; border-radius: 3px; }
+
+  /* Member lookup */
+  .lookup { margin-top: 56px; padding-top: 28px; border-top: 4px solid var(--accent); scroll-margin-top: 16px; }
+  .lookup h2 { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 9vw, 3rem); line-height: 1; margin: 0 0 8px; text-transform: uppercase; }
+  .lookup .lead { margin: 0 0 16px; color: var(--muted); }
+  .search { position: relative; }
+  .search input {
+    width: 100%; font: inherit; font-size: 18px; font-weight: 500;
+    color: var(--white); background: #101010;
+    border: 2px solid var(--white); border-radius: 0; padding: 14px 16px; min-height: 52px;
+    -webkit-appearance: none; appearance: none;
+  }
+  .search input::placeholder { color: #8a8a8a; }
+  .search input:disabled { border-color: var(--off); color: var(--muted); }
+  #suggest { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; right: 0; top: 100%; z-index: 5; background: #101010; border: 2px solid var(--accent); border-top: 0; max-height: 320px; overflow-y: auto; }
+  #suggest[hidden] { display: none; }
+  #suggest button {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 1.05rem; font-weight: 500;
+    color: var(--white); background: transparent; border: 0; border-bottom: 1px solid var(--line);
+    padding: 14px 16px; min-height: 48px; cursor: pointer;
+  }
+  #suggest button:hover, #suggest button:focus-visible { background: var(--accent); color: var(--black); outline-offset: -3px; }
+  #suggest .none { padding: 14px 16px; color: var(--muted); font-size: 0.98rem; }
+
+  #card { margin-top: 24px; }
+  .summary { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; padding-bottom: 16px; }
+  .summary .nm { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 8vw, 2.6rem); line-height: 1; overflow-wrap: anywhere; }
+  .summary .rk { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+  .summary .tot { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 15vw, 4.6rem); line-height: 0.9; color: var(--accent); text-align: right; }
+  .summary .tot small { font-size: 0.35em; color: var(--white); margin-left: 4px; font-weight: 700; }
+
+  .banner {
+    background: var(--accent); color: var(--black);
+    font-family: var(--display); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase;
+    text-align: center; padding: 7px 10px; margin-top: 28px;
+  }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 22px 12px; padding: 22px 4px 4px; }
+  .tile { text-align: center; min-width: 0; }
+  .tile .box {
+    position: relative; width: 72px; height: 72px; margin: 0 auto;
+    border: 2px solid var(--off); color: #6a6a6a;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile .box svg { width: 34px; height: 34px; }
+  .tile .badge {
+    position: absolute; top: -12px; right: 6px;
+    font-family: var(--display); font-weight: 800; font-size: 0.95rem; line-height: 1.15;
+    padding: 1px 7px; background: var(--off); color: #b5b5b5;
+  }
+  .tile .tick {
+    position: absolute; right: -9px; bottom: -9px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: var(--black); display: none; align-items: center; justify-content: center;
+  }
+  .tile .tick svg { width: 16px; height: 16px; stroke-width: 2.6; }
+  .tile.on .box { border-color: var(--accent); color: var(--accent); }
+  .tile.on .badge { background: var(--accent); color: var(--black); }
+  .tile.on .tick { display: flex; }
+  .tile .tl { margin-top: 10px; font-weight: 600; font-size: 0.86rem; line-height: 1.2; color: var(--muted); }
+  .tile.on .tl { color: var(--white); }
+  .tile .ts { font-size: 0.74rem; color: var(--muted); line-height: 1.2; margin-top: 2px; }
+
+  .weeks { list-style: none; margin: 0; padding: 0; }
+  .wk { display: grid; grid-template-columns: 68px 1fr 76px; align-items: center; gap: 8px; padding: 18px 4px 14px; border-bottom: 1px solid var(--line); }
+  .wk .wl { font-family: var(--display); font-weight: 800; font-size: 1.35rem; line-height: 1; }
+  .wk .wp b { font-family: var(--display); font-weight: 800; font-size: 2.1rem; line-height: 1; display: block; }
+  .wk .wp span { color: var(--muted); font-size: 0.85rem; }
+  .wk.pending .wl, .wk.pending .wp { color: #6a6a6a; }
+  .wk.pending .wp b { display: none; }
+  .wk .tile .box { width: 48px; height: 48px; }
+  .wk .tile .box svg { width: 24px; height: 24px; }
+  .wk .tile .badge { font-size: 0.8rem; top: -10px; right: 2px; }
+  .wk .tile .tick { width: 20px; height: 20px; right: -8px; bottom: -8px; }
+  .wk .tile .tick svg { width: 13px; height: 13px; }
+  .wk .tile .tl { font-size: 0.72rem; margin-top: 8px; }
+
   footer { margin-top: 36px; color: var(--muted); font-size: 0.82rem; }
 
   @media (max-width: 380px) {
     .slot.first .block { height: 140px; font-size: 4.5rem; }
     .slot.second .block { height: 104px; font-size: 3.4rem; }
     .slot.third .block { height: 78px; font-size: 2.8rem; }
+    .banner { letter-spacing: 0.08em; font-size: 0.88rem; }
   }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -136,11 +178,23 @@
     <div class="meta">
       <span>Last updated: <strong id="updated">not yet</strong></span>
       <button class="refresh" id="refresh" type="button">Refresh now</button>
+      <a class="refresh" href="#my-points">Check your points</a>
     </div>
   </header>
 
   <div id="status" role="status" aria-live="polite"></div>
   <main id="board" aria-label="Leaderboard"></main>
+
+  <section class="lookup" id="my-points" aria-labelledby="lookup-title">
+    <h2 id="lookup-title">Check your points</h2>
+    <p class="lead">Type your name to see what you've earned so far.</p>
+    <div class="search">
+      <label class="sr" for="q">Your name</label>
+      <input id="q" type="search" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Loading names…" disabled>
+      <ul id="suggest" hidden></ul>
+    </div>
+    <div id="card" aria-live="polite"></div>
+  </section>
 
   <footer>Scores refresh automatically every minute. Changes in the sheet can take a few minutes to appear.</footer>
 </div>
@@ -149,16 +203,55 @@
 (function () {
   "use strict";
 
-  // Read-only published CSV of the "Leaderboard Feed" tab (names + totals only).
-  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwlhqr0odXawBEq2ay6FdC77EFLcbW4dYtamXamKm7EvOE03rEykq6iKjVNwANilA1E3vvj2X_QWnn/pub?gid=1380164397&single=true&output=csv";
+  // Read-only published CSV of the member feed tab (names and points only).
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwlhqr0odXawBEq2ay6FdC77EFLcbW4dYtamXamKm7EvOE03rEykq6iKjVNwANilA1E3vvj2X_QWnn/pub?gid=1026828673&single=true&output=csv";
   var REFRESH_MS = 60 * 1000;
+
+  // Point items, grouped like the Project 100 playbook. "col" is the sheet's column heading.
+  var GROUPS = [
+    { title: "Accountability", tagline: "Consistency is key", items: [
+      { col: "Breath Haus App", label: "Breath Haus app", sub: "Activate the app", icon: "breath", pts: 5 },
+      { col: "Scan 1", label: "Evolt scan", sub: "Pre (weeks 0\u20131)", icon: "scan", pts: 5 },
+      { col: "Scan 2", label: "Evolt scan", sub: "Mid (weeks 4\u20135)", icon: "scan", pts: 5 },
+      { col: "Scan 3", label: "Evolt scan", sub: "Post (weeks 8\u20139)", icon: "scan", pts: 5 }
+    ]},
+    { title: "Results", tagline: "Let\u2019s get to work", items: [
+      { col: "Reduce Body Fat 1kg", label: "Reduce body fat", sub: "By 1 kg or more", icon: "trend", pts: 5 },
+      { col: "Reduce Bio Age", label: "Reduce bio age", sub: "By 1 year or more", icon: "pulse", pts: 5 },
+      { col: "Pre Photos", label: "Photos uploaded", sub: "Pre", icon: "camera", pts: 5 },
+      { col: "Post Photos", label: "Photos uploaded", sub: "Post", icon: "camera", pts: 5 }
+    ]},
+    { title: "Bonus points", tagline: "Make it count", items: [
+      { col: "Personal Goal Bonus", label: "Personal bonus", sub: "Signed off by coaches", icon: "check", pts: 10 },
+      { col: "Studio Bonus", label: "Studio bonus", sub: "Studio challenge", icon: "check", pts: 10 }
+    ]}
+  ];
+
+  var ICONS = {
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="0.8"/>',
+    breath: '<path d="M3 8h9a3 3 0 1 0-3-3M3 12h14a3 3 0 1 1-3 3M3 16h6"/>',
+    scan: '<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16"/>',
+    camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-2.5h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/>',
+    trend: '<path d="M3 7l6 5 4-3 7 7M20 11v5h-5"/>',
+    pulse: '<path d="M2 12h5l2-6 4 12 2-6h7"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+    tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+  function svg(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+  }
 
   var boardEl = document.getElementById("board");
   var statusEl = document.getElementById("status");
   var updatedEl = document.getElementById("updated");
   var refreshBtn = document.getElementById("refresh");
+  var inputEl = document.getElementById("q");
+  var suggestEl = document.getElementById("suggest");
+  var cardEl = document.getElementById("card");
 
-  var lastGood = null;   // last successfully loaded entries
+  var model = null;          // last good data: { members: [...sorted with rank] }
+  var selectedName = null;   // member currently shown in the card
   var inFlight = false;
 
   // ---------- CSV parsing (handles quoted fields) ----------
@@ -184,36 +277,77 @@
   }
 
   function toNumber(s) {
-    var cleaned = String(s).replace(/[^0-9.\-]/g, "");
+    var cleaned = String(s === undefined ? "" : s).replace(/[^0-9.\-]/g, "");
     if (cleaned === "" || cleaned === "-" || cleaned === ".") return NaN;
     return Number(cleaned);
   }
 
-  // Keep only name + points; ignore header/blank/non-numeric rows; sort high to low.
-  function toEntries(rows) {
-    var entries = [];
-    rows.forEach(function (r) {
-      var name = (r[0] || "").trim();
-      var pts = toNumber(r[1] === undefined ? "" : r[1]);
-      if (!name || isNaN(pts)) return;
-      entries.push({ name: name, points: pts });
-    });
-    entries.sort(function (a, b) {
-      return b.points - a.points || a.name.localeCompare(b.name);
-    });
-    // Tied scores share a rank (1, 2, 2, 4 ...)
-    var rank = 0, prev = null;
-    entries.forEach(function (e, idx) {
-      if (prev === null || e.points !== prev) { rank = idx + 1; prev = e.points; }
-      e.rank = rank;
-    });
-    return entries;
+  function norm(s) {
+    return String(s).toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/['\u2019`]/g, "")
+      .replace(/[^a-z0-9]+/g, " ").trim();
   }
 
-  // ---------- Rendering ----------
-  function fmt(n) {
-    return n.toLocaleString("en-AU", { maximumFractionDigits: 1 });
+  // Turn CSV rows into members, using the header row to find each column.
+  function buildModel(rows) {
+    if (!rows.length) throw new Error("Empty");
+    var header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    function col(name) { return header.indexOf(name.toLowerCase()); }
+    var nameCol = col("name"), totalCol = col("total");
+    if (nameCol < 0 || totalCol < 0) throw new Error("Missing columns");
+
+    // Find week columns: "Week 3" (sessions + medals) and "Week 3 PXI"
+    var weekNums = [];
+    header.forEach(function (h) {
+      var m = /^week\s*(\d+)$/.exec(h);
+      if (m) weekNums.push(Number(m[1]));
+    });
+    weekNums.sort(function (a, b) { return a - b; });
+
+    var members = [];
+    rows.slice(1).forEach(function (r) {
+      var name = (r[nameCol] || "").trim();
+      var total = toNumber(r[totalCol]);
+      if (!name || isNaN(total)) return;
+
+      var items = {};
+      GROUPS.forEach(function (g) {
+        g.items.forEach(function (it) {
+          var c = col(it.col);
+          if (c < 0) return;
+          var v = toNumber(r[c]);
+          items[it.col] = isNaN(v) ? 0 : v;
+        });
+      });
+
+      var weeks = weekNums.map(function (n) {
+        var pc = col("Week " + n), xc = col("Week " + n + " PXI");
+        var pts = pc < 0 ? NaN : toNumber(r[pc]);
+        var pxi = xc < 0 ? NaN : toNumber(r[xc]);
+        var pxiVal = isNaN(pxi) ? 0 : pxi;
+        return {
+          n: n,
+          pts: isNaN(pts) ? null : pts,
+          pxi: pxiVal,
+          started: !isNaN(pts) || pxiVal > 0
+        };
+      });
+
+      members.push({ name: name, total: total, items: items, weeks: weeks, _n: norm(name), _c: norm(name).replace(/ /g, "") });
+    });
+
+    members.sort(function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); });
+    var rank = 0, prev = null;
+    members.forEach(function (m, idx) {
+      if (prev === null || m.total !== prev) { rank = idx + 1; prev = m.total; }
+      m.rank = rank;
+    });
+    return { members: members };
   }
+
+  // ---------- Helpers ----------
+  function fmt(n) { return n.toLocaleString("en-AU", { maximumFractionDigits: 1 }); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -221,68 +355,198 @@
     return e;
   }
 
-  function podiumSlot(entry, cls) {
+  // ---------- Leaderboard ----------
+  function podiumSlot(m, cls) {
     var slot = el("div", "slot " + cls);
     var who = el("div", "who");
-    who.appendChild(el("div", "name", entry.name));
+    who.appendChild(el("div", "name", m.name));
     var pts = el("div", "pts");
-    var b = el("b", null, fmt(entry.points));
-    pts.appendChild(b);
+    pts.appendChild(el("b", null, fmt(m.total)));
     pts.appendChild(document.createTextNode(" pts"));
     who.appendChild(pts);
     slot.appendChild(who);
-    slot.appendChild(el("div", "block", String(entry.rank)));
+    slot.appendChild(el("div", "block", String(m.rank)));
     return slot;
   }
 
-  function render(entries) {
+  function renderBoard(members) {
     boardEl.textContent = "";
-    if (!entries.length) {
+    if (!members.length) {
       var n = el("div", "notice");
       n.appendChild(el("b", null, "No scores yet"));
       n.appendChild(document.createTextNode("Member points will appear here once they are entered in the sheet."));
       boardEl.appendChild(n);
       return;
     }
-
-    var top = entries.slice(0, 3);
+    var top = members.slice(0, 3);
     var podium = el("section", "podium");
     podium.setAttribute("aria-label", "Top three");
-    // Visual order: 2nd, 1st, 3rd
-    if (top[1]) podium.appendChild(podiumSlot(top[1], "second"));
-    else podium.appendChild(el("div"));
+    podium.appendChild(top[1] ? podiumSlot(top[1], "second") : el("div"));
     podium.appendChild(podiumSlot(top[0], "first"));
-    if (top[2]) podium.appendChild(podiumSlot(top[2], "third"));
-    else podium.appendChild(el("div"));
+    podium.appendChild(top[2] ? podiumSlot(top[2], "third") : el("div"));
     boardEl.appendChild(podium);
     boardEl.appendChild(el("div", "podium-base"));
 
-    var rest = entries.slice(3);
+    var rest = members.slice(3);
     if (rest.length) {
       var head = el("div", "list-head");
       head.appendChild(el("span", null, "Rank"));
       head.appendChild(el("span", null, "Member"));
       head.appendChild(el("span", null, "Points"));
       boardEl.appendChild(head);
-
       var ol = el("ol", "rank-list");
-      rest.forEach(function (e) {
+      rest.forEach(function (m) {
         var li = el("li");
-        li.value = e.rank;
-        li.appendChild(el("span", "pos", String(e.rank)));
-        li.appendChild(el("span", "nm", e.name));
-        li.appendChild(el("span", "sc", fmt(e.points)));
+        li.value = m.rank;
+        li.appendChild(el("span", "pos", String(m.rank)));
+        li.appendChild(el("span", "nm", m.name));
+        li.appendChild(el("span", "sc", fmt(m.total)));
         ol.appendChild(li);
       });
       boardEl.appendChild(ol);
     }
   }
 
+  // ---------- Member card ----------
+  function tile(icon, label, sub, badge, on, srWord) {
+    var t = el("div", "tile" + (on ? " on" : ""));
+    var box = el("div", "box");
+    box.appendChild(el("span", "badge", badge));
+    var holder = el("span");
+    holder.innerHTML = svg(icon);
+    box.appendChild(holder.firstChild);
+    var tick = el("span", "tick");
+    tick.innerHTML = svg("tick");
+    box.appendChild(tick);
+    t.appendChild(box);
+    t.appendChild(el("div", "tl", label));
+    if (sub) t.appendChild(el("div", "ts", sub));
+    t.appendChild(el("span", "sr", on ? srWord.on : srWord.off));
+    return t;
+  }
+
+  function banner(title, tagline) {
+    return el("div", "banner", title + " /// " + tagline);
+  }
+
+  function renderCard(m) {
+    cardEl.textContent = "";
+
+    var sum = el("div", "summary");
+    var left = el("div");
+    left.appendChild(el("div", "nm", m.name));
+    left.appendChild(el("div", "rk", "Rank " + m.rank + " of " + model.members.length));
+    var tot = el("div", "tot", fmt(m.total));
+    tot.appendChild(el("small", null, "pts"));
+    sum.appendChild(left);
+    sum.appendChild(tot);
+    cardEl.appendChild(sum);
+
+    // Week by week
+    if (m.weeks.length) {
+      cardEl.appendChild(banner("Week by week", "Sessions, medals & PXI"));
+      var ul = el("ul", "weeks");
+      m.weeks.forEach(function (w) {
+        var li = el("li", "wk" + (w.started ? "" : " pending"));
+        li.appendChild(el("span", "wl", "Week " + w.n));
+        var wp = el("div", "wp");
+        if (w.started) {
+          wp.appendChild(el("b", null, fmt(w.pts === null ? 0 : w.pts)));
+          wp.appendChild(el("span", null, "session & medal points"));
+        } else {
+          wp.appendChild(el("span", null, "Not started yet"));
+        }
+        li.appendChild(wp);
+        var hit = w.pxi > 0;
+        li.appendChild(tile("target", "PXI target", "", "+" + (hit ? fmt(w.pxi) : 5), hit,
+          { on: "Weekly PXI target hit", off: w.started ? "Weekly PXI target not hit" : "Not started yet" }));
+        ul.appendChild(li);
+      });
+      cardEl.appendChild(ul);
+    }
+
+    // Item groups
+    GROUPS.forEach(function (g) {
+      var tiles = [];
+      g.items.forEach(function (it) {
+        if (!(it.col in m.items)) return;
+        var v = m.items[it.col];
+        var on = v > 0;
+        tiles.push(tile(it.icon, it.label, it.sub, "+" + (on ? fmt(v) : it.pts), on, { on: "Earned", off: "Not yet earned" }));
+      });
+      if (!tiles.length) return;
+      cardEl.appendChild(banner(g.title, g.tagline));
+      var grid = el("div", "tiles");
+      tiles.forEach(function (t) { grid.appendChild(t); });
+      cardEl.appendChild(grid);
+    });
+  }
+
+  // ---------- Name search ----------
+  function findMatches(q) {
+    var nq = norm(q);
+    if (!nq || !model) return [];
+    var tokens = nq.split(" "), compact = nq.replace(/ /g, "");
+    var hits = model.members.filter(function (m) {
+      return tokens.every(function (t) { return m._n.indexOf(t) > -1; }) || m._c.indexOf(compact) > -1;
+    });
+    hits.sort(function (a, b) {
+      var as = a._n.indexOf(nq) === 0 ? 0 : 1, bs = b._n.indexOf(nq) === 0 ? 0 : 1;
+      return as - bs || a.name.localeCompare(b.name);
+    });
+    return hits.slice(0, 8);
+  }
+
+  function hideSuggest() { suggestEl.hidden = true; suggestEl.textContent = ""; }
+
+  function selectMember(m) {
+    selectedName = m.name;
+    inputEl.value = m.name;
+    hideSuggest();
+    renderCard(m);
+    cardEl.scrollIntoView({ block: "start" });
+  }
+
+  function onInput() {
+    var q = inputEl.value;
+    suggestEl.textContent = "";
+    if (!norm(q)) { hideSuggest(); selectedName = null; cardEl.textContent = ""; return; }
+    var hits = findMatches(q);
+    if (!hits.length) {
+      var none = el("li", "none", "No member found. Check the spelling, or ask a coach.");
+      suggestEl.appendChild(none);
+    } else {
+      hits.forEach(function (m) {
+        var li = el("li");
+        var b = el("button", null, m.name);
+        b.type = "button";
+        b.addEventListener("click", function () { selectMember(m); });
+        li.appendChild(b);
+        suggestEl.appendChild(li);
+      });
+    }
+    suggestEl.hidden = false;
+  }
+
+  inputEl.addEventListener("input", onInput);
+  inputEl.addEventListener("focus", function () { if (norm(inputEl.value) && !selectedName) onInput(); });
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var hits = findMatches(inputEl.value);
+      if (hits.length) selectMember(hits[0]);
+    } else if (e.key === "Escape") { hideSuggest(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".search")) hideSuggest();
+  });
+
+  // ---------- Status ----------
   function showLoading() {
     boardEl.textContent = "";
     statusEl.textContent = "";
     var n = el("div", "notice");
-    n.appendChild(el("b", null, "Loading leaderboard…"));
+    n.appendChild(el("b", null, "Loading leaderboard\u2026"));
     n.appendChild(document.createTextNode("Getting the latest scores."));
     statusEl.appendChild(n);
     for (var i = 0; i < 5; i++) boardEl.appendChild(el("div", "loading-line"));
@@ -302,10 +566,8 @@
   }
 
   function stamp() {
-    var d = new Date();
-    updatedEl.textContent = d.toLocaleString("en-AU", {
-      weekday: "short", day: "numeric", month: "short",
-      hour: "numeric", minute: "2-digit"
+    updatedEl.textContent = new Date().toLocaleString("en-AU", {
+      weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"
     });
   }
 
@@ -314,7 +576,7 @@
     if (inFlight) return;
     inFlight = true;
     refreshBtn.disabled = true;
-    if (isFirst && !lastGood) showLoading();
+    if (isFirst && !model) showLoading();
 
     var url = CSV_URL + (CSV_URL.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now();
     fetch(url, { cache: "no-store" })
@@ -324,16 +586,18 @@
       })
       .then(function (text) {
         if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("Not CSV");
-        var entries = toEntries(parseCSV(text));
-        lastGood = entries;
+        model = buildModel(parseCSV(text));
         statusEl.textContent = "";
-        render(entries);
+        renderBoard(model.members);
+        inputEl.disabled = false;
+        inputEl.placeholder = "Start typing your name";
+        if (selectedName) {
+          var again = model.members.filter(function (m) { return m.name === selectedName; })[0];
+          if (again) renderCard(again);
+        }
         stamp();
       })
-      .catch(function () {
-        if (lastGood) { showError(true); }
-        else { showError(false); }
-      })
+      .catch(function () { showError(!!model); })
       .then(function () {
         inFlight = false;
         refreshBtn.disabled = false;
@@ -341,9 +605,7 @@
   }
 
   refreshBtn.addEventListener("click", function () { load(false); });
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) load(false);
-  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(false); });
   setInterval(function () { if (!document.hidden) load(false); }, REFRESH_MS);
   load(true);
 })();
