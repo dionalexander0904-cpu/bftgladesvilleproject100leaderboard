@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Project 100 Reverse Raffle | BFT Gladesville</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000; --white: #fff; --accent: #00b4d2;
+    --line: #2a2a2a; --off: #3d3d3d; --muted: #a8a8a8;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--black); }
+  body {
+    margin: 0; min-height: 100vh; background: var(--black); color: var(--white);
+    font-family: var(--body); font-size: 17px; line-height: 1.4; -webkit-text-size-adjust: 100%;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+  [hidden] { display: none !important; }
+  header { padding: 28px 0 20px; border-bottom: 4px solid var(--accent); }
+  .club { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--accent); margin: 0 0 4px; letter-spacing: 0.02em; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 10vw, 4.2rem); line-height: 0.95; margin: 0; text-transform: uppercase; }
+  .back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
+  .back:hover { color: var(--white); }
+  a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+
+  .notice { padding: 14px 16px; border-left: 6px solid var(--accent); background: #141414; margin-top: 20px; }
+  .notice.error { border-left-color: var(--white); }
+  .notice b { display: block; margin-bottom: 2px; }
+
+  .banner { background: var(--accent); color: var(--black); font-family: var(--display); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; padding: 7px 10px; margin-top: 28px; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1; margin: 28px 0 6px; text-transform: uppercase; }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+
+  .chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { border: 2px solid var(--accent); padding: 6px 12px; font-weight: 600; font-size: 1rem; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 24px; }
+  .controls label { font-weight: 600; }
+  select {
+    font: inherit; font-size: 1rem; font-weight: 600; color: var(--white); background: #101010;
+    border: 2px solid var(--white); border-radius: 0; padding: 10px 14px; min-height: 46px;
+  }
+  .btn {
+    font-family: var(--display); font-weight: 800; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 0.02em;
+    color: var(--black); background: var(--accent); border: 2px solid var(--accent);
+    padding: 12px 28px; min-height: 60px; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: var(--white); border-color: var(--white); }
+  .btn:disabled { background: transparent; color: var(--muted); border-color: var(--off); cursor: default; }
+  .btn.small { font-family: var(--body); font-size: 0.9rem; font-weight: 600; text-transform: none; letter-spacing: 0; min-height: 40px; padding: 8px 18px; color: var(--white); background: transparent; border: 2px solid var(--off); }
+  .btn.small:hover { border-color: var(--white); background: transparent; }
+
+  .count { margin-top: 24px; font-family: var(--display); font-weight: 800; font-size: 1.5rem; color: var(--accent); }
+  .display {
+    margin-top: 12px; border: 2px solid var(--accent); min-height: 220px; padding: 20px 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  }
+  .display .lab { font-family: var(--display); font-weight: 700; font-size: 1rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .display .nm { font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 11vw, 5.5rem); line-height: 1; margin-top: 10px; overflow-wrap: anywhere; }
+  .display.out .nm { text-decoration: line-through; text-decoration-thickness: 4px; text-decoration-color: var(--accent); }
+  .display.rolling .nm { color: var(--muted); }
+  .drawrow { margin-top: 16px; text-align: center; }
+  .drawrow .btn { width: 100%; max-width: 480px; }
+
+  .winners { margin-top: 28px; border: 4px solid var(--accent); padding: 8px 16px 24px; text-align: center; }
+  .winners .banner { margin: 0 -16px 8px; }
+  .winners .w { font-family: var(--display); font-weight: 800; font-size: clamp(2.8rem, 12vw, 6rem); line-height: 1.05; color: var(--accent); overflow-wrap: anywhere; margin-top: 12px; }
+
+  .outlist { list-style: none; margin: 14px 0 0; padding: 0; }
+  .outlist li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 10px 4px; border-bottom: 1px solid var(--line); color: var(--muted); }
+  .outlist .n { font-family: var(--display); font-weight: 800; font-size: 1.4rem; color: var(--accent); }
+  .outlist .t { font-weight: 500; text-decoration: line-through; align-self: center; }
+  .foot { margin-top: 36px; color: var(--muted); font-size: 0.85rem; }
+  .reset { margin-top: 28px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="club">BFT Gladesville</p>
+    <h1>Project 100 Reverse Raffle</h1>
+    <a class="back" href="index.html">&larr; Back to the leaderboard</a>
+  </header>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <!-- Before the draw: the drawer -->
+  <section id="setup" hidden>
+    <h2>The drawer</h2>
+    <p class="sub" id="setupSub"></p>
+    <p class="sub" id="exNote"></p>
+    <ul class="chips" id="drawer" aria-label="Members in the drawer"></ul>
+    <div class="controls">
+      <label for="winnersN">Winners left at the end</label>
+      <select id="winnersN">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3">3</option>
+        <option value="5">5</option>
+      </select>
+    </div>
+    <div class="controls">
+      <button class="btn" id="startBtn" type="button">Lock in names &amp; start</button>
+    </div>
+    <p class="foot">Starting locks the list. Names are drawn out one at a time and the last name(s) left win. The order is picked with your browser's secure random number generator.</p>
+  </section>
+
+  <!-- During and after the draw -->
+  <section id="stage" hidden>
+    <div class="count" id="count"></div>
+    <div class="display" id="display" aria-live="polite">
+      <div class="lab" id="dispLab">Ready</div>
+      <div class="nm" id="dispName">Who's out first?</div>
+    </div>
+    <div class="drawrow"><button class="btn" id="drawBtn" type="button">Draw next name out</button></div>
+
+    <div class="winners" id="winnersBox" hidden>
+      <div class="banner">Winners /// Last ones standing</div>
+      <div id="winnersList"></div>
+    </div>
+
+    <h2>Still in the drawer</h2>
+    <ul class="chips" id="remaining"></ul>
+
+    <h2>Drawn out</h2>
+    <ol class="outlist" id="outList" reversed></ol>
+
+    <div class="reset"><button class="btn small" id="resetBtn" type="button">Start over</button></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwlhqr0odXawBEq2ay6FdC77EFLcbW4dYtamXamKm7EvOE03rEykq6iKjVNwANilA1E3vvj2X_QWnn/pub?gid=1026828673&single=true&output=csv";
+  var THRESHOLD = 100;                 // members with this many points or more are in the drawer
+  var STORE_KEY = "bft-glad-p100-reverse-raffle-v1";
+  var ROLL_MS = 1600;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var msgEl = $("msg"), setupEl = $("setup"), stageEl = $("stage");
+  var drawerEl = $("drawer"), setupSub = $("setupSub"), exNote = $("exNote"), winnersN = $("winnersN"), startBtn = $("startBtn");
+  var countEl = $("count"), displayEl = $("display"), dispLab = $("dispLab"), dispName = $("dispName");
+  var drawBtn = $("drawBtn"), winnersBox = $("winnersBox"), winnersList = $("winnersList");
+  var remainingEl = $("remaining"), outList = $("outList"), resetBtn = $("resetBtn");
+
+  var live = [];        // eligible names from the sheet (before the draw is locked)
+  var excludedTop = []; // top scorer(s), already won a prize, kept out of the drawer
+  var state = null;     // { order: [...], winners: N, revealed: k, lockedAt: iso }
+  var rolling = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- storage (so a refresh doesn't lose a draw in progress) ----------
+  function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function loadState() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (s && Array.isArray(s.order) && s.order.length && typeof s.revealed === "number") return s;
+    } catch (e) {}
+    return null;
+  }
+  function clearState() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+
+  // ---------- secure random ----------
+  function randInt(n) {                       // unbiased integer in [0, n)
+    var max = Math.floor(4294967296 / n) * n, buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= max);
+    return buf[0] % n;
+  }
+  function shuffle(arr) {                     // Fisher-Yates
+    var a = arr.slice(), i, j, t;
+    for (i = a.length - 1; i > 0; i--) { j = randInt(i + 1); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    var rows = [], row = [], field = "", q = false, i, c;
+    text = text.replace(/^\uFEFF/, "");
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { q = false; } }
+        else { field += c; }
+      } else if (c === '"') { q = true; }
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(field); rows.push(row); row = []; field = ""; }
+      else { field += c; }
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function toNumber(s) {
+    var c = String(s === undefined ? "" : s).replace(/[^0-9.\-]/g, "");
+    return (c === "" || c === "-" || c === ".") ? NaN : Number(c);
+  }
+  function eligibleFrom(rows) {
+    var h = rows[0].map(function (x) { return String(x).trim().toLowerCase(); });
+    var nc = h.indexOf("name"), tc = h.indexOf("total");
+    if (nc < 0 || tc < 0) throw new Error("Missing columns");
+    var people = [], top = -Infinity;
+    rows.slice(1).forEach(function (r) {
+      var n = (r[nc] || "").trim(), t = toNumber(r[tc]);
+      if (!n || isNaN(t)) return;
+      people.push({ name: n, total: t });
+      if (t > top) top = t;
+    });
+    // The top scorer has already won a prize, so they stay out of the drawer.
+    var excluded = people.filter(function (p) { return p.total === top; }).map(function (p) { return p.name; });
+    var names = people
+      .filter(function (p) { return p.total >= THRESHOLD && p.total !== top; })
+      .map(function (p) { return p.name; });
+    names.sort(function (a, b) { return a.localeCompare(b); });
+    excluded.sort(function (a, b) { return a.localeCompare(b); });
+    return { names: names, excluded: excluded };
+  }
+
+  // ---------- setup view ----------
+  function renderSetup() {
+    drawerEl.textContent = "";
+    live.forEach(function (n) { drawerEl.appendChild(el("li", null, n)); });
+    var count = live.length;
+    setupSub.textContent = count + (count === 1 ? " member is" : " members are") + " in the drawer with " + THRESHOLD + " or more points so far.";
+    if (excludedTop.length === 1) {
+      exNote.textContent = excludedTop[0] + " is the top scorer and has already won a prize, so they are not in the drawer.";
+    } else if (excludedTop.length > 1) {
+      exNote.textContent = excludedTop.join(" and ") + " are tied for the top score and have already won prizes, so they are not in the drawer.";
+    } else { exNote.textContent = ""; }
+    var need = Number(winnersN.value) + 1;
+    startBtn.disabled = count < need;
+    msgEl.textContent = "";
+    if (count < need) {
+      var n = el("div", "notice");
+      n.appendChild(el("b", null, "Not enough names yet"));
+      n.appendChild(document.createTextNode("You need at least " + need + " members with " + THRESHOLD + "+ points to run a draw with " + winnersN.value + " winner" + (winnersN.value === "1" ? "" : "s") + "."));
+      msgEl.appendChild(n);
+    }
+  }
+
+  // ---------- draw view ----------
+  function renderStage() {
+    var order = state.order, n = order.length, r = state.revealed, w = state.winners;
+    var lastOut = n - w;                       // number of names that get drawn out
+    var done = r >= lastOut;
+    var out = order.slice(0, r);
+    var remaining = order.slice(r).sort(function (a, b) { return a.localeCompare(b); });  // alphabetical so order isn't leaked
+
+    countEl.textContent = done
+      ? "Draw complete"
+      : remaining.length + " still in the drawer";
+
+    remainingEl.textContent = "";
+    remaining.forEach(function (nm) { remainingEl.appendChild(el("li", null, nm)); });
+
+    outList.textContent = "";
+    out.slice().reverse().forEach(function (nm, i) {
+      var li = el("li");
+      li.appendChild(el("span", "n", String(r - i)));
+      li.appendChild(el("span", "t", nm));
+      outList.appendChild(li);
+    });
+    outList.setAttribute("start", String(r));
+
+    drawBtn.disabled = done || rolling;
+    drawBtn.textContent = done ? "Draw finished" : (r === 0 ? "Draw first name out" : "Draw next name out");
+
+    if (done) {
+      winnersBox.hidden = false;
+      winnersList.textContent = "";
+      order.slice(lastOut).sort(function (a, b) { return a.localeCompare(b); }).forEach(function (nm) {
+        winnersList.appendChild(el("div", "w", nm));
+      });
+    } else {
+      winnersBox.hidden = true;
+    }
+  }
+
+  function showSetup() { setupEl.hidden = false; stageEl.hidden = true; renderSetup(); }
+  function showStage() { setupEl.hidden = true; stageEl.hidden = false; msgEl.textContent = ""; renderStage(); }
+
+  // ---------- actions ----------
+  startBtn.addEventListener("click", function () {
+    var need = Number(winnersN.value) + 1;
+    if (live.length < need) return;
+    state = { order: shuffle(live), winners: Number(winnersN.value), revealed: 0, lockedAt: new Date().toISOString() };
+    saveState();
+    displayEl.className = "display";
+    dispLab.textContent = "Ready";
+    dispName.textContent = "Who's out first?";
+    showStage();
+  });
+  winnersN.addEventListener("change", renderSetup);
+
+  drawBtn.addEventListener("click", function () {
+    if (!state || rolling) return;
+    var lastOut = state.order.length - state.winners;
+    if (state.revealed >= lastOut) return;
+
+    rolling = true;
+    drawBtn.disabled = true;
+    var target = state.order[state.revealed];
+    var pool = state.order.slice(state.revealed);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    displayEl.className = "display rolling";
+    dispLab.textContent = "Drawing\u2026";
+
+    function land() {
+      state.revealed += 1;
+      saveState();
+      rolling = false;
+      displayEl.className = "display out";
+      dispLab.textContent = "Drawn out #" + state.revealed;
+      dispName.textContent = target;
+      renderStage();
+    }
+
+    if (reduce) { land(); return; }
+    var timer = setInterval(function () { dispName.textContent = pool[randInt(pool.length)]; }, 70);
+    setTimeout(function () { clearInterval(timer); land(); }, ROLL_MS);
+  });
+
+  resetBtn.addEventListener("click", function () {
+    if (rolling) return;
+    if (!window.confirm("Start over? This clears the current draw and builds a fresh drawer from the latest scores.")) return;
+    clearState();
+    state = null;
+    load();
+  });
+
+  // ---------- loading ----------
+  function showError(text) {
+    msgEl.textContent = "";
+    var n = el("div", "notice error");
+    n.appendChild(el("b", null, "Couldn't load the scores"));
+    n.appendChild(document.createTextNode(text));
+    msgEl.appendChild(n);
+  }
+
+  function load() {
+    state = loadState();
+    if (state) { showStage(); return; }        // a draw is already in progress on this device
+    setupEl.hidden = true; stageEl.hidden = true;
+    msgEl.textContent = "";
+    msgEl.appendChild(el("div", "notice", "Loading the latest scores\u2026"));
+    fetch(CSV_URL + "&t=" + Date.now(), { cache: "no-store" })
+      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+      .then(function (text) {
+        if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("Not CSV");
+        var res = eligibleFrom(parseCSV(text));
+        live = res.names; excludedTop = res.excluded;
+        showSetup();
+      })
+      .catch(function () { showError(" Check your internet connection and reload the page."); });
+  }
+
+  // Before the draw is locked, keep the drawer up to date as scores change.
+  setInterval(function () {
+    if (state || document.hidden || setupEl.hidden) return;
+    fetch(CSV_URL + "&t=" + Date.now(), { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.text() : Promise.reject(); })
+      .then(function (text) {
+        if (state || /^\s*<(!doctype|html)/i.test(text)) return;
+        var res = eligibleFrom(parseCSV(text));
+        live = res.names; excludedTop = res.excluded;
+        renderSetup();
+      })
+      .catch(function () {});
+  }, 60000);
+
+  load();
+})();
+</script>
+</body>
+</html>
