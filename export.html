@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Export member cards | BFT Gladesville Project 100</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000; --white: #fff; --accent: #00b4d2;
+    --line: #2a2a2a; --off: #3d3d3d; --muted: #a8a8a8;
+    --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--black); }
+  body {
+    margin: 0; min-height: 100vh; background: var(--black); color: var(--white);
+    font-family: var(--body); font-size: 17px; line-height: 1.4; -webkit-text-size-adjust: 100%;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+  [hidden] { display: none !important; }
+  header { padding: 28px 0 20px; border-bottom: 4px solid var(--accent); }
+  .club { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--accent); margin: 0 0 4px; letter-spacing: 0.02em; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.2rem, 10vw, 3.8rem); line-height: 0.95; margin: 0; text-transform: uppercase; }
+  .back { display: inline-block; margin-top: 14px; color: var(--muted); font-size: 0.9rem; }
+  .back:hover { color: var(--white); }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+  h2 { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1; margin: 32px 0 8px; text-transform: uppercase; }
+  .sub { color: var(--muted); margin: 0 0 14px; }
+
+  .notice { padding: 14px 16px; border-left: 6px solid var(--accent); background: #141414; margin-top: 20px; }
+  .notice.error { border-left-color: var(--white); }
+  .notice b { display: block; margin-bottom: 2px; }
+
+  select, input[type=text], input[type=password] {
+    font: inherit; font-size: 1rem; font-weight: 500; color: var(--white); background: #101010;
+    border: 2px solid var(--white); border-radius: 0; padding: 10px 14px; min-height: 46px; width: 100%;
+  }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; }
+  .btn {
+    font-family: var(--display); font-weight: 800; font-size: 1.35rem; text-transform: uppercase;
+    color: var(--black); background: var(--accent); border: 2px solid var(--accent);
+    padding: 10px 22px; min-height: 52px; cursor: pointer;
+  }
+  .btn:hover:not(:disabled) { background: var(--white); border-color: var(--white); }
+  .btn:disabled { background: transparent; color: var(--muted); border-color: var(--off); cursor: default; }
+  .btn.ghost { background: transparent; color: var(--white); border-color: var(--white); }
+  .btn.ghost:hover:not(:disabled) { background: var(--white); color: var(--black); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+
+  .preview { margin-top: 16px; }
+  .preview canvas { display: block; width: 100%; max-width: 480px; height: auto; border: 2px solid var(--off); background: #000; }
+
+  progress { width: 100%; height: 14px; margin-top: 16px; accent-color: var(--accent); }
+  #progText { margin-top: 8px; color: var(--muted); font-size: 0.95rem; }
+  #results { margin-top: 14px; }
+
+  details { margin-top: 28px; border: 2px solid var(--off); padding: 4px 16px 16px; }
+  summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+  details p { color: var(--muted); font-size: 0.92rem; margin: 6px 0; }
+  .foot { margin-top: 32px; color: var(--muted); font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="club">BFT Gladesville</p>
+    <h1>Export member cards</h1>
+    <a class="back" href="index.html">&larr; Back to the leaderboard</a>
+  </header>
+
+  <div id="msg" role="status" aria-live="polite"></div>
+
+  <section id="main" hidden>
+    <h2>Preview</h2>
+    <p class="sub" id="countLine"></p>
+    <label for="who">Member</label>
+    <select id="who"></select>
+    <div class="preview"><canvas id="preview" width="1080" height="1500" aria-label="Preview of the member's points card"></canvas></div>
+    <div class="row">
+      <button class="btn ghost" id="oneBtn" type="button">Download this card (JPG)</button>
+    </div>
+
+    <h2>Export everyone</h2>
+    <p class="sub" id="fileEg"></p>
+    <div class="row">
+      <button class="btn" id="zipBtn" type="button">Download all as ZIP</button>
+      <button class="btn" id="driveBtn" type="button">Send all to Google Drive</button>
+    </div>
+    <progress id="prog" value="0" max="1" hidden></progress>
+    <div id="progText" aria-live="polite"></div>
+    <div id="results"></div>
+
+    <details id="driveSettings">
+      <summary>Google Drive settings</summary>
+      <p>Paste the web app address and secret from your Apps Script setup. They are saved only in this browser.</p>
+      <label for="driveUrl">Web app URL</label>
+      <input id="driveUrl" type="text" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+      <label for="driveSecret">Secret</label>
+      <input id="driveSecret" type="password" autocomplete="off" spellcheck="false">
+      <div class="row"><button class="btn ghost" id="saveDrive" type="button">Save settings</button></div>
+    </details>
+
+    <p class="foot">Run this after the weekly scores are up to date. Each card shows the scores as they are in the sheet right now.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwlhqr0odXawBEq2ay6FdC77EFLcbW4dYtamXamKm7EvOE03rEykq6iKjVNwANilA1E3vvj2X_QWnn/pub?gid=1026828673&single=true&output=csv";
+  var STUDIO = "Gladesville";          // file names look like Gladesville_First_Last.jpg
+  var JPEG_QUALITY = 0.92;
+  var LS_URL = "p100-drive-url", LS_SECRET = "p100-drive-secret";
+
+  var ACCENT = "#00b4d2", OFF = "#3d3d3d", MUTED = "#a8a8a8", DIM = "#6a6a6a", WHITE = "#ffffff", BLACK = "#000000";
+  var DISPLAY = '"Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
+  var BODY = '"Barlow", "Helvetica Neue", Arial, sans-serif';
+
+  var GROUPS = [
+    { title: "Accountability", tagline: "Consistency is key", items: [
+      { col: "Breath Haus App", label: "Breath Haus app", sub: "Activate the app", icon: "breath", pts: 5 },
+      { col: "Scan 1", label: "Evolt scan", sub: "Pre (weeks 0\u20131)", icon: "scan", pts: 5 },
+      { col: "Scan 2", label: "Evolt scan", sub: "Mid (weeks 4\u20135)", icon: "scan", pts: 5 },
+      { col: "Scan 3", label: "Evolt scan", sub: "Post (weeks 8\u20139)", icon: "scan", pts: 5 }
+    ]},
+    { title: "Results", tagline: "Let\u2019s get to work", items: [
+      { col: "Reduce Body Fat 1kg", label: "Reduce body fat", sub: "By 1 kg or more", icon: "trend", pts: 5 },
+      { col: "Reduce Bio Age", label: "Reduce bio age", sub: "By 1 year or more", icon: "pulse", pts: 5 },
+      { col: "Pre Photos", label: "Photos uploaded", sub: "Pre", icon: "camera", pts: 5 },
+      { col: "Post Photos", label: "Photos uploaded", sub: "Post", icon: "camera", pts: 5 }
+    ]},
+    { title: "Bonus points", tagline: "Make it count", items: [
+      { col: "Personal Goal Bonus", label: "Personal bonus", sub: "Signed off by coaches", icon: "check", pts: 10 },
+      { col: "Studio Bonus", label: "Studio bonus", sub: "Studio challenge", icon: "check", pts: 10 }
+    ]}
+  ];
+
+  // Icon outlines as plain SVG path data on a 24 x 24 grid (drawn with Path2D).
+  var ICON_PATHS = {
+    target: "M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M12.8 12a0.8 0.8 0 1 1-1.6 0a0.8 0.8 0 1 1 1.6 0",
+    breath: "M3 8h9a3 3 0 1 0-3-3M3 12h14a3 3 0 1 1-3 3M3 16h6",
+    scan: "M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M4 12h16",
+    camera: "M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z M8 7l1.5-2.5h5L16 7 M15.5 13.5a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0",
+    trend: "M3 7l6 5 4-3 7 7M20 11v5h-5",
+    pulse: "M2 12h5l2-6 4 12 2-6h7",
+    check: "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0 M8 12.5l3 3 5-6",
+    tick: "M5 12.5l4.5 4.5L19 7.5"
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var msgEl = $("msg"), mainEl = $("main"), whoEl = $("who"), previewEl = $("preview");
+  var zipBtn = $("zipBtn"), driveBtn = $("driveBtn"), oneBtn = $("oneBtn");
+  var progEl = $("prog"), progText = $("progText"), resultsEl = $("results");
+
+  var members = [];
+  var busy = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  // ---------- data ----------
+  function parseCSV(text) {
+    var rows = [], row = [], field = "", q = false, i, c;
+    text = text.replace(/^\uFEFF/, "");
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { q = false; } }
+        else { field += c; }
+      } else if (c === '"') { q = true; }
+      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(field); rows.push(row); row = []; field = ""; }
+      else { field += c; }
+    }
+    if (field !== "" || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+  function toNumber(s) {
+    var c = String(s === undefined ? "" : s).replace(/[^0-9.\-]/g, "");
+    return (c === "" || c === "-" || c === ".") ? NaN : Number(c);
+  }
+
+  function buildMembers(rows) {
+    if (!rows.length) throw new Error("Empty");
+    var header = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
+    function col(n) { return header.indexOf(n.toLowerCase()); }
+    var nameCol = col("name"), totalCol = col("total");
+    if (nameCol < 0 || totalCol < 0) throw new Error("Missing columns");
+    var weekNums = [];
+    header.forEach(function (h) { var m = /^week\s*(\d+)$/.exec(h); if (m) weekNums.push(Number(m[1])); });
+    weekNums.sort(function (a, b) { return a - b; });
+
+    var list = [];
+    rows.slice(1).forEach(function (r) {
+      var name = (r[nameCol] || "").trim(), total = toNumber(r[totalCol]);
+      if (!name || isNaN(total)) return;
+      var items = {};
+      GROUPS.forEach(function (g) {
+        g.items.forEach(function (it) {
+          var c = col(it.col);
+          if (c < 0) return;
+          var v = toNumber(r[c]);
+          items[it.col] = isNaN(v) ? 0 : v;
+        });
+      });
+      var weeks = weekNums.map(function (n) {
+        var pc = col("Week " + n), xc = col("Week " + n + " PXI");
+        var pts = pc < 0 ? NaN : toNumber(r[pc]), pxi = xc < 0 ? NaN : toNumber(r[xc]);
+        var pv = isNaN(pxi) ? 0 : pxi;
+        return { n: n, pts: isNaN(pts) ? null : pts, pxi: pv, started: !isNaN(pts) || pv > 0 };
+      });
+      list.push({ name: name, total: total, items: items, weeks: weeks });
+    });
+    var byScore = list.slice().sort(function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); });
+    var rank = 0, prev = null;
+    byScore.forEach(function (m, idx) { if (prev === null || m.total !== prev) { rank = idx + 1; prev = m.total; } m.rank = rank; });
+    list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+    return list;
+  }
+
+  // ---------- file names: Gladesville_First_Last.jpg ----------
+  function fileBase(name) {
+    var s = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/\([^)]*\)/g, " ")            // drop nicknames in brackets
+      .replace(/['\u2019`]/g, "")
+      .replace(/[^A-Za-z0-9]+/g, " ").trim();
+    var parts = s.split(/\s+/).filter(Boolean);
+    return STUDIO + "_" + parts.join("_");
+  }
+  function assignFileNames(list) {
+    var seen = {};
+    list.forEach(function (m) {
+      var base = fileBase(m.name), n = (seen[base] = (seen[base] || 0) + 1);
+      m.file = (n === 1 ? base : base + "_" + n) + ".jpg";
+    });
+  }
+
+  // ---------- card drawing ----------
+  function spacedWidth(ctx, s, sp) {
+    var w = 0, i;
+    for (i = 0; i < s.length; i++) w += ctx.measureText(s[i]).width + (i < s.length - 1 ? sp : 0);
+    return w;
+  }
+  function drawSpaced(ctx, s, x, y, sp, align) {
+    var w = spacedWidth(ctx, s, sp), cx = align === "center" ? x - w / 2 : (align === "right" ? x - w : x), i;
+    ctx.textAlign = "left";
+    for (i = 0; i < s.length; i++) { ctx.fillText(s[i], cx, y); cx += ctx.measureText(s[i]).width + sp; }
+  }
+  function wrap(ctx, s, maxW, maxLines) {
+    var words = s.split(" "), lines = [], cur = "", i, test;
+    for (i = 0; i < words.length; i++) {
+      test = cur ? cur + " " + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxW || !cur) { cur = test; }
+      else { lines.push(cur); cur = words[i]; }
+    }
+    if (cur) lines.push(cur);
+    return lines.slice(0, maxLines);
+  }
+  function icon(ctx, name, x, y, size, color, lw) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 24, size / 24);
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(ICON_PATHS[name]));
+    ctx.restore();
+  }
+  function banner(ctx, x, y, w, title, tagline) {
+    ctx.fillStyle = ACCENT; ctx.fillRect(x, y, w, 64);
+    ctx.fillStyle = BLACK; ctx.font = "700 30px " + DISPLAY; ctx.textBaseline = "alphabetic";
+    drawSpaced(ctx, (title + " /// " + tagline).toUpperCase(), x + w / 2, y + 42, 4.5, "center");
+  }
+  // A tile: outlined box with icon, "+N" badge on the top edge, and a tick when earned.
+  function tile(ctx, cx, top, box, iconName, badge, on) {
+    var left = cx - box / 2, right = left + box, bottom = top + box;
+    var col = on ? ACCENT : DIM;
+    ctx.lineWidth = 3; ctx.strokeStyle = on ? ACCENT : OFF;
+    ctx.strokeRect(left + 1.5, top + 1.5, box - 3, box - 3);
+    var isz = box * 0.48;
+    icon(ctx, iconName, cx - isz / 2, top + (box - isz) / 2, isz, col, 1.7);
+    var fs = Math.max(20, Math.round(box * 0.3));
+    ctx.font = "800 " + fs + "px " + DISPLAY; ctx.textBaseline = "alphabetic";
+    var bw = ctx.measureText(badge).width + 20, bh = Math.round(fs * 1.2);
+    var bx = right - 10 - bw, by = top - bh / 2;
+    ctx.fillStyle = on ? ACCENT : OFF; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = on ? BLACK : "#b5b5b5"; ctx.textAlign = "center";
+    ctx.fillText(badge, bx + bw / 2, by + bh - bh * 0.2);
+    if (on) {
+      var r = Math.max(12, box * 0.17), tx = right - 4, ty = bottom - 4;
+      ctx.fillStyle = ACCENT; ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2); ctx.fill();
+      icon(ctx, "tick", tx - r * 0.65, ty - r * 0.65, r * 1.3, BLACK, 2.8);
+    }
+  }
+  function fmt(n) { return Number(n).toLocaleString("en-AU", { maximumFractionDigits: 1 }); }
+
+  var W = 1080, M = 56, GAP = 16, COLS = 4;
+  var CELL = (W - 2 * M - (COLS - 1) * GAP) / COLS;
+
+  function drawCard(m, total) {
+    var big = document.createElement("canvas");
+    big.width = W; big.height = 5000;
+    var ctx = big.getContext("2d");
+    ctx.fillStyle = BLACK; ctx.fillRect(0, 0, W, big.height);
+    ctx.textBaseline = "alphabetic";
+
+    // Header
+    ctx.fillStyle = ACCENT; ctx.font = "700 30px " + DISPLAY;
+    drawSpaced(ctx, "BFT GLADESVILLE  ///  PROJECT 100", M, 100, 4.5, "left");
+
+    var px = 112;
+    ctx.font = "800 " + px + "px " + DISPLAY;
+    var nm = m.name.toUpperCase();
+    while (ctx.measureText(nm).width > W - 2 * M && px > 54) { px -= 4; ctx.font = "800 " + px + "px " + DISPLAY; }
+    ctx.fillStyle = WHITE; ctx.textAlign = "left";
+    ctx.fillText(nm, M, 100 + 16 + px * 0.86);
+
+    var rowY = 100 + 16 + px * 0.86 + 34;
+    ctx.fillStyle = MUTED; ctx.font = "500 34px " + BODY; ctx.textAlign = "left";
+    ctx.fillText("Rank " + m.rank + " of " + total, M, rowY + 92);
+    ctx.fillStyle = WHITE; ctx.font = "700 48px " + DISPLAY; ctx.textAlign = "right";
+    ctx.fillText("PTS", W - M, rowY + 92);
+    var ptsW = ctx.measureText("PTS").width;
+    ctx.fillStyle = ACCENT; ctx.font = "800 150px " + DISPLAY; ctx.textAlign = "right";
+    ctx.fillText(fmt(m.total), W - M - ptsW - 14, rowY + 92);
+
+    var y = rowY + 92 + 40;
+    ctx.fillStyle = ACCENT; ctx.fillRect(M, y, W - 2 * M, 6);
+    y += 6 + 40;
+
+    // Week by week
+    if (m.weeks.length) {
+      banner(ctx, M, y, W - 2 * M, "Week by week", "Sessions, medals & PXI");
+      y += 64 + 30;
+      var wr = Math.ceil(m.weeks.length / COLS), CH = 252;
+      m.weeks.forEach(function (w, i) {
+        var cx0 = M + (i % COLS) * (CELL + GAP), cy0 = y + Math.floor(i / COLS) * (CH + GAP);
+        var hit = w.pxi > 0;
+        ctx.lineWidth = 3; ctx.strokeStyle = hit ? ACCENT : "#2a2a2a";
+        ctx.strokeRect(cx0 + 1.5, cy0 + 1.5, CELL - 3, CH - 3);
+        ctx.fillStyle = w.started ? WHITE : DIM; ctx.font = "700 28px " + DISPLAY;
+        drawSpaced(ctx, "WEEK " + w.n, cx0 + CELL / 2, cy0 + 46, 3, "center");
+        if (w.started) {
+          ctx.fillStyle = WHITE; ctx.font = "800 88px " + DISPLAY; ctx.textAlign = "center";
+          ctx.fillText(fmt(w.pts === null ? 0 : w.pts), cx0 + CELL / 2, cy0 + 122);
+          ctx.fillStyle = MUTED; ctx.font = "600 24px " + BODY;
+          ctx.fillText("session & medal pts", cx0 + CELL / 2, cy0 + 152);
+        } else {
+          ctx.fillStyle = DIM; ctx.font = "600 26px " + BODY; ctx.textAlign = "center";
+          ctx.fillText("Not started", cx0 + CELL / 2, cy0 + 126);
+        }
+        tile(ctx, cx0 + CELL / 2, cy0 + 176, 64, "target", "+" + (hit ? fmt(w.pxi) : 5), hit);
+      });
+      y += wr * (CH + GAP) - GAP + 26;
+      ctx.fillStyle = MUTED; ctx.font = "500 24px " + BODY; ctx.textAlign = "left";
+      ctx.fillText("A ticked target means the weekly PXI target was hit.", M, y);
+      y += 18;
+    }
+
+    // Item groups
+    GROUPS.forEach(function (g) {
+      var items = g.items.filter(function (it) { return it.col in m.items; });
+      if (!items.length) return;
+      y += 34;
+      banner(ctx, M, y, W - 2 * M, g.title, g.tagline);
+      y += 64 + 48;
+      var rows = Math.ceil(items.length / COLS), RH = 252;
+      items.forEach(function (it, i) {
+        var cx = M + (i % COLS) * (CELL + GAP) + CELL / 2, top = y + Math.floor(i / COLS) * RH;
+        var v = m.items[it.col], on = v > 0;
+        tile(ctx, cx, top, 96, it.icon, "+" + (on ? fmt(v) : it.pts), on);
+        ctx.textAlign = "center";
+        ctx.fillStyle = on ? WHITE : MUTED; ctx.font = "600 27px " + BODY;
+        var ll = wrap(ctx, it.label, CELL - 10, 2), ly = top + 96 + 42;
+        ll.forEach(function (ln, k) { ctx.fillText(ln, cx, ly + k * 30); });
+        ly += ll.length * 30 + 2;
+        ctx.fillStyle = MUTED; ctx.font = "500 22px " + BODY;
+        wrap(ctx, it.sub, CELL - 10, 2).forEach(function (ln, k) { ctx.fillText(ln, cx, ly + k * 26); });
+      });
+      y += rows * RH - 40;
+    });
+
+    // Footer
+    y += 56;
+    ctx.fillStyle = MUTED; ctx.font = "500 24px " + BODY; ctx.textAlign = "center";
+    var d = new Date().toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
+    ctx.fillText("BFT Gladesville  \u00b7  Project 100  \u00b7  Scores as of " + d, W / 2, y);
+    y += 56;
+
+    // Crop to the real height
+    var out = document.createElement("canvas");
+    out.width = W; out.height = Math.ceil(y);
+    out.getContext("2d").drawImage(big, 0, 0);
+    return out;
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("Could not create image")); }, "image/jpeg", JPEG_QUALITY);
+    });
+  }
+
+  // ---------- ZIP (no compression; JPEGs are already compressed) ----------
+  var CRC_TABLE = (function () {
+    var t = [], c, n, k;
+    for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(u8) {
+    var c = 0xFFFFFFFF, i;
+    for (i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0, cdSize = 0;
+    var d = new Date();
+    var dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    files.forEach(function (f) {
+      var nameB = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true);
+      lh.setUint16(10, tm, true); lh.setUint16(12, dt, true); lh.setUint32(14, crc, true);
+      lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+      parts.push(lh.buffer, nameB, f.data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true);
+      ch.setUint16(12, tm, true); ch.setUint16(14, dt, true); ch.setUint32(16, crc, true);
+      ch.setUint32(20, size, true); ch.setUint32(24, size, true); ch.setUint16(28, nameB.length, true);
+      ch.setUint16(30, 0, true); ch.setUint16(32, 0, true); ch.setUint16(34, 0, true); ch.setUint16(36, 0, true);
+      ch.setUint32(38, 0, true); ch.setUint32(42, offset, true);
+      central.push(ch.buffer, nameB);
+      cdSize += 46 + nameB.length;
+      offset += 30 + nameB.length + size;
+    });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+    end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, cdSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [end.buffer]), { type: "application/zip" });
+  }
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function stampDate() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
+  // ---------- Google Drive upload (via your Apps Script web app) ----------
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(String(r.result).split(",")[1]); };
+      r.onerror = function () { reject(new Error("Read failed")); };
+      r.readAsDataURL(blob);
+    });
+  }
+  function sendOne(url, secret, filename, blob) {
+    return blobToBase64(blob).then(function (b64) {
+      return fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ secret: secret, filename: filename, data: b64 })
+      });
+    }).then(function (res) { return res.json(); })
+      .then(function (j) { return j && j.ok ? "ok" : { error: (j && j.error) || "Rejected" }; })
+      .catch(function () { return "unconfirmed"; });   // request was sent, but the browser couldn't read the reply
+  }
+
+  // ---------- UI ----------
+  function setBusy(b) {
+    busy = b;
+    zipBtn.disabled = b; oneBtn.disabled = b; whoEl.disabled = b;
+    driveBtn.disabled = b || !driveReady();
+  }
+  function driveReady() { return !!(($("driveUrl").value || "").trim() && ($("driveSecret").value || "").trim()); }
+  function yieldUI() { return new Promise(function (r) { setTimeout(r, 0); }); }
+
+  function selected() { return members.filter(function (m) { return m.name === whoEl.value; })[0] || members[0]; }
+
+  function drawPreview() {
+    var m = selected();
+    if (!m) return;
+    var c = drawCard(m, members.length);
+    previewEl.width = c.width; previewEl.height = c.height;
+    previewEl.getContext("2d").drawImage(c, 0, 0);
+    $("fileEg").textContent = "Files are named like " + m.file + ". " + members.length + " cards will be created.";
+  }
+
+  function fontsReady() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    return Promise.all([
+      '800 40px "Barlow Condensed"', '700 40px "Barlow Condensed"', '500 30px Barlow', '600 30px Barlow'
+    ].map(function (f) { return document.fonts.load(f); })).catch(function () {});
+  }
+
+  oneBtn.addEventListener("click", function () {
+    var m = selected();
+    canvasToBlob(drawCard(m, members.length)).then(function (b) { download(b, m.file); });
+  });
+  whoEl.addEventListener("change", drawPreview);
+
+  zipBtn.addEventListener("click", function () {
+    if (busy) return;
+    setBusy(true); resultsEl.textContent = "";
+    progEl.hidden = false; progEl.max = members.length; progEl.value = 0;
+    var files = [], i = 0;
+    function next() {
+      if (i >= members.length) {
+        progText.textContent = "Zipping\u2026";
+        return yieldUI().then(function () {
+          download(makeZip(files), "Project100_" + STUDIO + "_cards_" + stampDate() + ".zip");
+          progText.textContent = "Done. " + files.length + " cards are in the ZIP file in your downloads.";
+          progEl.hidden = true; setBusy(false);
+        });
+      }
+      var m = members[i++];
+      progText.textContent = "Creating card " + i + " of " + members.length + "\u2026";
+      return yieldUI().then(function () { return canvasToBlob(drawCard(m, members.length)); })
+        .then(function (b) { return b.arrayBuffer(); })
+        .then(function (buf) { files.push({ name: m.file, data: new Uint8Array(buf) }); progEl.value = i; })
+        .then(next);
+    }
+    next().catch(function () {
+      progText.textContent = "Something went wrong creating the cards. Please try again.";
+      progEl.hidden = true; setBusy(false);
+    });
+  });
+
+  driveBtn.addEventListener("click", function () {
+    if (busy || !driveReady()) return;
+    var url = $("driveUrl").value.trim(), secret = $("driveSecret").value.trim();
+    setBusy(true); resultsEl.textContent = "";
+    progEl.hidden = false; progEl.max = members.length; progEl.value = 0;
+    var i = 0, ok = 0, unconfirmed = 0, failed = [];
+    function next() {
+      if (i >= members.length) return Promise.resolve();
+      var m = members[i++];
+      progText.textContent = "Sending card " + i + " of " + members.length + " to Google Drive\u2026";
+      return yieldUI().then(function () { return canvasToBlob(drawCard(m, members.length)); })
+        .then(function (b) { return sendOne(url, secret, m.file, b); })
+        .then(function (r) {
+          if (r === "ok") ok++; else if (r === "unconfirmed") unconfirmed++; else failed.push(m.file + " (" + r.error + ")");
+          progEl.value = i;
+        }).then(next);
+    }
+    next().then(function () {
+      progEl.hidden = true; setBusy(false);
+      progText.textContent = "";
+      var box = el("div", failed.length ? "notice error" : "notice");
+      if (failed.length) {
+        box.appendChild(el("b", null, "Some cards didn't go through"));
+        box.appendChild(document.createTextNode(failed.length + " failed: " + failed.slice(0, 3).join("; ") + (failed.length > 3 ? "\u2026" : "") + ". Check the URL and secret in Google Drive settings."));
+      } else if (unconfirmed) {
+        box.appendChild(el("b", null, "Sent to Google Drive"));
+        box.appendChild(document.createTextNode(ok + " confirmed and " + unconfirmed + " sent without a reply (some browsers hide it). Open the Drive folder to check all " + members.length + " files are there."));
+      } else {
+        box.appendChild(el("b", null, "All " + ok + " cards are in your Google Drive folder"));
+        box.appendChild(document.createTextNode("Existing files with the same names were replaced."));
+      }
+      resultsEl.appendChild(box);
+    });
+  });
+
+  function loadSettings() {
+    try {
+      $("driveUrl").value = localStorage.getItem(LS_URL) || "";
+      $("driveSecret").value = localStorage.getItem(LS_SECRET) || "";
+    } catch (e) {}
+    driveBtn.disabled = !driveReady();
+    $("driveSettings").open = !driveReady();
+  }
+  $("saveDrive").addEventListener("click", function () {
+    try {
+      localStorage.setItem(LS_URL, $("driveUrl").value.trim());
+      localStorage.setItem(LS_SECRET, $("driveSecret").value.trim());
+    } catch (e) {}
+    driveBtn.disabled = busy || !driveReady();
+    progText.textContent = driveReady() ? "Drive settings saved." : "Enter both the web app URL and the secret.";
+  });
+  ["driveUrl", "driveSecret"].forEach(function (id) {
+    $(id).addEventListener("input", function () { driveBtn.disabled = busy || !driveReady(); });
+  });
+
+  // ---------- start ----------
+  msgEl.appendChild(el("div", "notice", "Loading the latest scores\u2026"));
+  fetch(CSV_URL + "&t=" + Date.now(), { cache: "no-store" })
+    .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+    .then(function (text) {
+      if (/^\s*<(!doctype|html)/i.test(text)) throw new Error("Not CSV");
+      members = buildMembers(parseCSV(text));
+      if (!members.length) throw new Error("No members");
+      assignFileNames(members);
+      members.forEach(function (m) { var o = el("option", null, m.name); o.value = m.name; whoEl.appendChild(o); });
+      $("countLine").textContent = members.length + " members found.";
+      msgEl.textContent = "";
+      mainEl.hidden = false;
+      loadSettings();
+      return fontsReady().then(drawPreview);
+    })
+    .catch(function () {
+      msgEl.textContent = "";
+      var n = el("div", "notice error");
+      n.appendChild(el("b", null, "Couldn't load the scores"));
+      n.appendChild(document.createTextNode("Check your internet connection and reload the page."));
+      msgEl.appendChild(n);
+    });
+})();
+</script>
+</body>
+</html>
