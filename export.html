@@ -90,7 +90,7 @@
     <h2>Export everyone</h2>
     <p class="sub" id="fileEg"></p>
     <div class="row">
-      <button class="btn" id="zipBtn" type="button">Download all as ZIP</button>
+      <button class="btn" id="zipBtn" type="button">Download 100+ point members (ZIP)</button>
       <button class="btn" id="driveBtn" type="button">Send all to Google Drive</button>
     </div>
     <progress id="prog" value="0" max="1" hidden></progress>
@@ -116,6 +116,7 @@
   "use strict";
 
   var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQwlhqr0odXawBEq2ay6FdC77EFLcbW4dYtamXamKm7EvOE03rEykq6iKjVNwANilA1E3vvj2X_QWnn/pub?gid=1026828673&single=true&output=csv";
+  var THRESHOLD = 100;                 // the ZIP only includes members with this many points or more
   var STUDIO = "Gladesville";          // file names look like Gladesville_First_Last.jpg
   var JPEG_QUALITY = 0.92;
   var LS_URL = "p100-drive-url", LS_SECRET = "p100-drive-secret";
@@ -483,9 +484,11 @@
   }
 
   // ---------- UI ----------
+  function eligible() { return members.filter(function (m) { return m.total >= THRESHOLD; }); }
+
   function setBusy(b) {
     busy = b;
-    zipBtn.disabled = b; oneBtn.disabled = b; whoEl.disabled = b;
+    zipBtn.disabled = b || !eligible().length; oneBtn.disabled = b; whoEl.disabled = b;
     driveBtn.disabled = b || !driveReady();
   }
   function driveReady() { return !!(($("driveUrl").value || "").trim() && ($("driveSecret").value || "").trim()); }
@@ -499,7 +502,10 @@
     var c = drawCard(m, members.length);
     previewEl.width = c.width; previewEl.height = c.height;
     previewEl.getContext("2d").drawImage(c, 0, 0);
-    $("fileEg").textContent = "Files are named like " + m.file + ". " + members.length + " cards will be created.";
+    var n = eligible().length;
+    $("fileEg").textContent = "Files are named like " + m.file + ". The ZIP includes the " + n + (n === 1 ? " member" : " members") + " with " + THRESHOLD + " or more points. Sending to Google Drive includes all " + members.length + " members.";
+    zipBtn.textContent = "Download " + THRESHOLD + "+ point members (" + n + ") as ZIP";
+    zipBtn.disabled = busy || !n;
   }
 
   function fontsReady() {
@@ -517,20 +523,22 @@
 
   zipBtn.addEventListener("click", function () {
     if (busy) return;
+    var list = eligible();
+    if (!list.length) { progText.textContent = "No members have " + THRESHOLD + " or more points yet."; return; }
     setBusy(true); resultsEl.textContent = "";
-    progEl.hidden = false; progEl.max = members.length; progEl.value = 0;
+    progEl.hidden = false; progEl.max = list.length; progEl.value = 0;
     var files = [], i = 0;
     function next() {
-      if (i >= members.length) {
+      if (i >= list.length) {
         progText.textContent = "Zipping\u2026";
         return yieldUI().then(function () {
-          download(makeZip(files), "Project100_" + STUDIO + "_cards_" + stampDate() + ".zip");
+          download(makeZip(files), "Project100_" + STUDIO + "_" + THRESHOLD + "plus_cards_" + stampDate() + ".zip");
           progText.textContent = "Done. " + files.length + " cards are in the ZIP file in your downloads.";
           progEl.hidden = true; setBusy(false);
         });
       }
-      var m = members[i++];
-      progText.textContent = "Creating card " + i + " of " + members.length + "\u2026";
+      var m = list[i++];
+      progText.textContent = "Creating card " + i + " of " + list.length + "\u2026";
       return yieldUI().then(function () { return canvasToBlob(drawCard(m, members.length)); })
         .then(function (b) { return b.arrayBuffer(); })
         .then(function (buf) { files.push({ name: m.file, data: new Uint8Array(buf) }); progEl.value = i; })
